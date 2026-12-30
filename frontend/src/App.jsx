@@ -9,7 +9,7 @@ import {
 import "./App.css";
 import MessageContent from "./MessageContent";
 
-const API = "http://localhost:5000/api";
+const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 // =========================
 // SSE READER
