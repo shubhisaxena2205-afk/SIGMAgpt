@@ -281,4 +281,3 @@ The following screenshots showcase the SIGMAgpt application interface and its fe
 
 ![Screenshot 3](screenshots/Screenshot%202026-12-30%20130320.png)
 
-![Screenshot 4](screenshots/Screenshot%202026-12-30%20134711.png)
