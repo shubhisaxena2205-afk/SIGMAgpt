@@ -79,8 +79,18 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-// Handle malformed JSON and other errors
+// Centralized error handler
 app.use((error, req, res, next) => {
+
+    // Request body exceeds 10 KB
+    if (error.type === "entity.too.large") {
+        return res.status(413).json({
+            success: false,
+            message: "Request body too large. Maximum allowed size is 10 KB."
+        });
+    }
+
+    // Malformed JSON
     if (error instanceof SyntaxError && error.status === 400 && "body" in error) {
         return res.status(400).json({
             success: false,
@@ -88,6 +98,7 @@ app.use((error, req, res, next) => {
         });
     }
 
+    // Unauthorized CORS origin
     if (error.message === "Origin not allowed by CORS") {
         return res.status(403).json({
             success: false,
