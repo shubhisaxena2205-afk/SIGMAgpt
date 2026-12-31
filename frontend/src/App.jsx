@@ -1308,9 +1308,9 @@ function App() {
                       }
                     >
                       {showNewPassword ? (
-                        <EyeOff size={19} />
-                      ) : (
                         <Eye size={19} />
+                      ) : (
+                        <EyeOff size={19} />
                       )}
                     </button>
                   </div>
@@ -1344,9 +1344,9 @@ function App() {
                       }
                     >
                       {showConfirmPassword ? (
-                        <EyeOff size={19} />
-                      ) : (
                         <Eye size={19} />
+                      ) : (
+                        <EyeOff size={19} />
                       )}
                     </button>
                   </div>
@@ -1446,9 +1446,9 @@ function App() {
                       }
                     >
                       {showPassword ? (
-                        <EyeOff size={19} />
-                      ) : (
                         <Eye size={19} />
+                      ) : (
+                        <EyeOff size={19} />
                       )}
                     </button>
                   </div>
