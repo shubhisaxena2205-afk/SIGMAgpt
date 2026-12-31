@@ -86,6 +86,20 @@ function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  // FORGOT PASSWORD & RESET PASSWORD STATES
+  const [authMode, setAuthMode] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("resetToken") ? "reset" : "login";
+  });
+
+  const [resetToken, setResetToken] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("resetToken") || "";
+  });
+
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [forgotMessage, setForgotMessage] = useState("");
+  const [newPassword, setNewPassword] = useState("");
 
   const [theme, setTheme] = useState(
     () => localStorage.getItem("sigma_theme") || "dark"
@@ -250,6 +264,87 @@ function App() {
   // =========================
   // AUTHENTICATION
   // =========================
+
+  // =========================
+  // FORGOT PASSWORD
+  // =========================
+
+  const handleForgotPassword = async (e) => {
+    e.preventDefault();
+    setError("");
+    setForgotMessage("");
+    setAuthLoading(true);
+
+    try {
+      const data = await request("/auth/forgot-password", {
+        method: "POST",
+        body: JSON.stringify({ email: email.trim() })
+      });
+
+      setForgotMessage(
+        data.message ||
+          "If an account exists with this email, a password reset link has been sent."
+      );
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  // =========================
+  // RESET PASSWORD
+  // =========================
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setError("");
+    setForgotMessage("");
+
+    if (!resetToken) {
+      setError("This password reset link is invalid. Please request a new one.");
+      return;
+    }
+
+    if (newPassword.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    setAuthLoading(true);
+
+    try {
+      const data = await request("/auth/reset-password", {
+        method: "POST",
+        body: JSON.stringify({
+          token: resetToken,
+          password: newPassword
+        })
+      });
+
+      setPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setResetToken("");
+      setIsRegister(false);
+      setAuthMode("login");
+      setForgotMessage(
+        data.message || "Your password has been reset successfully. Please sign in."
+      );
+
+      // Remove the reset token from the browser address bar.
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setAuthLoading(false);
+    }
+  };
 
   const handleAuth = async (e) => {
     e.preventDefault();
@@ -1075,111 +1170,272 @@ function App() {
   // AUTH SCREEN
   // =========================
 
-  if (!token) {
+  if (!token || authMode === "reset") {
     return (
       <div className="auth-page">
         <div className="auth-card">
           <div className="auth-logo">Σ</div>
 
-          <h1>
-            {isRegister ? "Create your account" : "Welcome back"}
-          </h1>
+          {authMode === "forgot" ? (
+            <>
+              <h1>Forgot password?</h1>
 
-          <p className="auth-subtitle">
-            {isRegister
-              ? "Join SIGMAgpt and start exploring."
-              : "Sign in to continue to SIGMAgpt."}
-          </p>
+              <p className="auth-subtitle">
+                Enter your registered email address and we'll send you a
+                password reset link.
+              </p>
 
-          <form onSubmit={handleAuth}>
-            {isRegister && (
-              <div className="form-group">
-                <label>Full Name</label>
-                <input
-                  type="text"
-                  placeholder="Enter your name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                />
-              </div>
-            )}
+              <form onSubmit={handleForgotPassword}>
+                <div className="form-group">
+                  <label>Email Address</label>
+                  <input
+                    type="email"
+                    placeholder="Enter your registered email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
 
-            <div className="form-group">
-              <label>Email Address</label>
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
+                {error && <p className="error-message">{error}</p>}
 
-            <div className="form-group">
-              <label>Password</label>
+                {forgotMessage && (
+                  <p
+                    className="success-message"
+                    role="status"
+                    style={{ color: "#22a06b", fontSize: "13px", lineHeight: 1.5 }}
+                  >
+                    {forgotMessage}
+                  </p>
+                )}
 
-              <div className="password-input-wrapper">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
+                <button
+                  type="submit"
+                  className="auth-submit-btn"
+                  disabled={authLoading}
+                >
+                  {authLoading ? "Sending..." : "Send Reset Link"}
+                </button>
+              </form>
+
+              <p className="auth-switch">
+                Remember your password?
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("login");
+                    setIsRegister(false);
+                    setError("");
+                    setForgotMessage("");
+                  }}
+                >
+                  {" "}Back to Sign In
+                </button>
+              </p>
+            </>
+          ) : authMode === "reset" ? (
+            <>
+              <h1>Reset your password</h1>
+
+              <p className="auth-subtitle">
+                Create a new password for your SIGMAgpt account.
+              </p>
+
+              <form onSubmit={handleResetPassword}>
+                <div className="form-group">
+                  <label>New Password</label>
+                  <input
+                    type="password"
+                    placeholder="Enter new password (minimum 8 characters)"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    minLength={8}
+                    autoComplete="new-password"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Confirm New Password</label>
+                  <input
+                    type="password"
+                    placeholder="Confirm your new password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    minLength={8}
+                    autoComplete="new-password"
+                    required
+                  />
+                </div>
+
+                {error && <p className="error-message">{error}</p>}
+
+                <button
+                  type="submit"
+                  className="auth-submit-btn"
+                  disabled={authLoading || !resetToken}
+                >
+                  {authLoading ? "Resetting..." : "Reset Password"}
+                </button>
+              </form>
+
+              {!resetToken && (
+                <p className="error-message">
+                  This reset link is invalid. Please request a new password
+                  reset link.
+                </p>
+              )}
+
+              <p className="auth-switch">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("forgot");
+                    setError("");
+                    setForgotMessage("");
+                  }}
+                >
+                  Request a new reset link
+                </button>
+              </p>
+            </>
+          ) : (
+            <>
+              <h1>
+                {isRegister ? "Create your account" : "Welcome back"}
+              </h1>
+
+              <p className="auth-subtitle">
+                {isRegister
+                  ? "Join SIGMAgpt and start exploring."
+                  : "Sign in to continue to SIGMAgpt."}
+              </p>
+
+              <form onSubmit={handleAuth}>
+                {isRegister && (
+                  <div className="form-group">
+                    <label>Full Name</label>
+                    <input
+                      type="text"
+                      placeholder="Enter your name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
+                    />
+                  </div>
+                )}
+
+                <div className="form-group">
+                  <label>Email Address</label>
+                  <input
+                    type="email"
+                    placeholder="Enter your email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label>Password</label>
+
+                  <div className="password-input-wrapper">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      placeholder="Enter your password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                    />
+
+                    <button
+                      type="button"
+                      className="password-toggle-btn"
+                      onClick={() =>
+                        setShowPassword((previous) => !previous)
+                      }
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                      title={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                    >
+                      {showPassword ? "🙈" : "👁️"}
+                    </button>
+                  </div>
+                </div>
+
+                {!isRegister && (
+                  <div style={{ textAlign: "right", marginTop: "-8px", marginBottom: "16px" }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode("forgot");
+                        setError("");
+                        setForgotMessage("");
+                      }}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        color: "var(--accent-color, #8b7cff)",
+                        cursor: "pointer",
+                        font: "inherit",
+                        fontSize: "13px",
+                        padding: "4px 0"
+                      }}
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                )}
+
+                {error && <p className="error-message">{error}</p>}
+
+                {forgotMessage && (
+                  <p
+                    className="success-message"
+                    role="status"
+                    style={{ color: "#22a06b", fontSize: "13px", lineHeight: 1.5 }}
+                  >
+                    {forgotMessage}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  className="auth-submit-btn"
+                  disabled={authLoading}
+                >
+                  {authLoading
+                    ? "Please wait..."
+                    : isRegister
+                      ? "Create Account"
+                      : "Sign In"}
+                </button>
+              </form>
+
+              <p className="auth-switch">
+                {isRegister
+                  ? "Already have an account?"
+                  : "Don't have an account?"}
 
                 <button
                   type="button"
-                  className="password-toggle-btn"
-                  onClick={() =>
-                    setShowPassword((previous) => !previous)
-                  }
-                  aria-label={
-                    showPassword ? "Hide password" : "Show password"
-                  }
-                  title={
-                    showPassword ? "Hide password" : "Show password"
-                  }
+                  onClick={() => {
+                    setIsRegister(!isRegister);
+                    setAuthMode(isRegister ? "login" : "register");
+                    setShowPassword(false);
+                    setPassword("");
+                    setError("");
+                    setForgotMessage("");
+                  }}
                 >
-                  {showPassword ? "🙈" : "👁️"}
+                  {isRegister ? " Sign In" : " Create Account"}
                 </button>
-              </div>
-            </div>
-
-            {error && (
-              <p className="error-message">{error}</p>
-            )}
-
-            <button
-              type="submit"
-              className="auth-submit-btn"
-              disabled={authLoading}
-            >
-              {authLoading
-                ? "Please wait..."
-                : isRegister
-                  ? "Create Account"
-                  : "Sign In"}
-            </button>
-          </form>
-
-          <p className="auth-switch">
-            {isRegister
-              ? "Already have an account?"
-              : "Don't have an account?"}
-
-            <button
-              type="button"
-              onClick={() => {
-                setIsRegister(!isRegister);
-                setShowPassword(false);
-                setPassword("");
-                setError("");
-              }}
-            >
-              {isRegister ? " Sign In" : " Create Account"}
-            </button>
-          </p>
+              </p>
+            </>
+          )}
         </div>
       </div>
     );
@@ -1724,3 +1980,4 @@ function App() {
 }
 
 export default App;
+

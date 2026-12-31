@@ -24,6 +24,18 @@ const userSchema = new mongoose.Schema(
             type: String,
             required: true,
             minlength: 8
+        },
+
+        // Store only the HASHED password-reset token
+        resetPasswordToken: {
+            type: String,
+            default: undefined
+        },
+
+        // Reset link expiry time
+        resetPasswordExpires: {
+            type: Date,
+            default: undefined
         }
     },
     {
