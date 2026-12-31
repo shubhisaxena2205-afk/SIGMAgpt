@@ -1,10 +1,33 @@
-
+﻿
 import {
   useState,
   useEffect,
   useCallback,
   useRef
 } from "react";
+
+import {
+  Eye,
+  EyeOff,
+  Lightbulb,
+  Code2,
+  BookOpen,
+  Rocket,
+  Search,
+  X,
+  MessageCircle,
+  Pin,
+  Pencil,
+  Sun,
+  Moon,
+  LogOut,
+  Menu,
+  Mic,
+  Square,
+  ArrowUp,
+  Check,
+  Plus
+} from "lucide-react";
 
 import "./App.css";
 import MessageContent from "./MessageContent";
@@ -85,8 +108,13 @@ function App() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
   // FORGOT PASSWORD & RESET PASSWORD STATES
+
   const [authMode, setAuthMode] = useState(() => {
     const params = new URLSearchParams(window.location.search);
     return params.get("resetToken") ? "reset" : "login";
@@ -262,10 +290,6 @@ function App() {
   }, [token, loadProfile, loadThreads]);
 
   // =========================
-  // AUTHENTICATION
-  // =========================
-
-  // =========================
   // FORGOT PASSWORD
   // =========================
 
@@ -330,21 +354,31 @@ function App() {
       setPassword("");
       setNewPassword("");
       setConfirmPassword("");
+      setShowNewPassword(false);
+      setShowConfirmPassword(false);
       setResetToken("");
       setIsRegister(false);
       setAuthMode("login");
+
       setForgotMessage(
         data.message || "Your password has been reset successfully. Please sign in."
       );
 
-      // Remove the reset token from the browser address bar.
-      window.history.replaceState({}, document.title, window.location.pathname);
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname
+      );
     } catch (err) {
       setError(err.message);
     } finally {
       setAuthLoading(false);
     }
   };
+
+  // =========================
+  // AUTHENTICATION
+  // =========================
 
   const handleAuth = async (e) => {
     e.preventDefault();
@@ -466,7 +500,7 @@ function App() {
     try {
       recognition.start();
       setIsListening(true);
-    } catch (err) {
+    } catch {
       setIsListening(false);
       setError("Unable to start voice input. Please try again.");
     }
@@ -1045,25 +1079,25 @@ function App() {
 
   const suggestions = [
     {
-      icon: "💡",
+      icon: <Lightbulb size={22} />,
       title: "Explain something",
       description: "Make complex topics simple",
       prompt: "Explain Artificial Intelligence in simple words."
     },
     {
-      icon: "💻",
+      icon: <Code2 size={22} />,
       title: "Write code",
       description: "Generate and debug code",
       prompt: "Write a C++ program to reverse a linked list."
     },
     {
-      icon: "📚",
+      icon: <BookOpen size={22} />,
       title: "Study help",
       description: "Learn concepts step by step",
       prompt: "Explain Dynamic Programming with an example."
     },
     {
-      icon: "🚀",
+      icon: <Rocket size={22} />,
       title: "Brainstorm ideas",
       description: "Explore creative possibilities",
       prompt: "Suggest some innovative AI and ML project ideas."
@@ -1203,7 +1237,11 @@ function App() {
                   <p
                     className="success-message"
                     role="status"
-                    style={{ color: "#22a06b", fontSize: "13px", lineHeight: 1.5 }}
+                    style={{
+                      color: "#22a06b",
+                      fontSize: "13px",
+                      lineHeight: 1.5
+                    }}
                   >
                     {forgotMessage}
                   </p>
@@ -1244,28 +1282,74 @@ function App() {
               <form onSubmit={handleResetPassword}>
                 <div className="form-group">
                   <label>New Password</label>
-                  <input
-                    type="password"
-                    placeholder="Enter new password (minimum 8 characters)"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    minLength={8}
-                    autoComplete="new-password"
-                    required
-                  />
+
+                  <div className="password-input-wrapper">
+                    <input
+                      type={showNewPassword ? "text" : "password"}
+                      placeholder="Enter new password (minimum 8 characters)"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      minLength={8}
+                      autoComplete="new-password"
+                      required
+                    />
+
+                    <button
+                      type="button"
+                      className="password-toggle-btn"
+                      onClick={() =>
+                        setShowNewPassword((previous) => !previous)
+                      }
+                      aria-label={
+                        showNewPassword ? "Hide password" : "Show password"
+                      }
+                      title={
+                        showNewPassword ? "Hide password" : "Show password"
+                      }
+                    >
+                      {showNewPassword ? (
+                        <EyeOff size={19} />
+                      ) : (
+                        <Eye size={19} />
+                      )}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="form-group">
                   <label>Confirm New Password</label>
-                  <input
-                    type="password"
-                    placeholder="Confirm your new password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    minLength={8}
-                    autoComplete="new-password"
-                    required
-                  />
+
+                  <div className="password-input-wrapper">
+                    <input
+                      type={showConfirmPassword ? "text" : "password"}
+                      placeholder="Confirm your new password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      minLength={8}
+                      autoComplete="new-password"
+                      required
+                    />
+
+                    <button
+                      type="button"
+                      className="password-toggle-btn"
+                      onClick={() =>
+                        setShowConfirmPassword((previous) => !previous)
+                      }
+                      aria-label={
+                        showConfirmPassword ? "Hide password" : "Show password"
+                      }
+                      title={
+                        showConfirmPassword ? "Hide password" : "Show password"
+                      }
+                    >
+                      {showConfirmPassword ? (
+                        <EyeOff size={19} />
+                      ) : (
+                        <Eye size={19} />
+                      )}
+                    </button>
+                  </div>
                 </div>
 
                 {error && <p className="error-message">{error}</p>}
@@ -1361,13 +1445,23 @@ function App() {
                         showPassword ? "Hide password" : "Show password"
                       }
                     >
-                      {showPassword ? "🙈" : "👁️"}
+                      {showPassword ? (
+                        <EyeOff size={19} />
+                      ) : (
+                        <Eye size={19} />
+                      )}
                     </button>
                   </div>
                 </div>
 
                 {!isRegister && (
-                  <div style={{ textAlign: "right", marginTop: "-8px", marginBottom: "16px" }}>
+                  <div
+                    style={{
+                      textAlign: "right",
+                      marginTop: "-8px",
+                      marginBottom: "16px"
+                    }}
+                  >
                     <button
                       type="button"
                       onClick={() => {
@@ -1396,7 +1490,11 @@ function App() {
                   <p
                     className="success-message"
                     role="status"
-                    style={{ color: "#22a06b", fontSize: "13px", lineHeight: 1.5 }}
+                    style={{
+                      color: "#22a06b",
+                      fontSize: "13px",
+                      lineHeight: 1.5
+                    }}
                   >
                     {forgotMessage}
                   </p>
@@ -1472,7 +1570,9 @@ function App() {
             type="button"
             title="New Chat"
           >
-            <span>＋</span>
+            <span>
+              <Plus size={18} />
+            </span>
             <span className="new-chat-label">New Chat</span>
           </button>
         </div>
@@ -1483,7 +1583,9 @@ function App() {
           <p className="sidebar-heading">YOUR CHATS</p>
 
           <div className="chat-search-box">
-            <span className="chat-search-icon">⌕</span>
+            <span className="chat-search-icon">
+              <Search size={17} />
+            </span>
 
             <input
               type="text"
@@ -1502,7 +1604,7 @@ function App() {
                 title="Clear search"
                 aria-label="Clear search"
               >
-                ×
+                <X size={17} />
               </button>
             )}
           </div>
@@ -1574,7 +1676,9 @@ function App() {
                         onClick={() => openChat(thread._id)}
                         title={getThreadTitle(thread)}
                       >
-                        <span>💬</span>
+                        <span>
+                          <MessageCircle size={17} />
+                        </span>
 
                         <div className="history-text">
 
@@ -1583,7 +1687,7 @@ function App() {
                               className="pinned-indicator"
                               title="Pinned"
                             >
-                              📌
+                              <Pin size={14} />
                             </span>
                           )}
 
@@ -1624,7 +1728,7 @@ function App() {
                               type="button"
                               onClick={() => startRenameChat(thread)}
                             >
-                              <span>✎</span>
+                              <Pencil size={15} />
                               Rename
                             </button>
 
@@ -1632,7 +1736,7 @@ function App() {
                               type="button"
                               onClick={() => togglePinChat(thread)}
                             >
-                              <span>📌</span>
+                              <Pin size={14} />
                               {thread.isPinned ? "Unpin" : "Pin"}
                             </button>
 
@@ -1644,7 +1748,7 @@ function App() {
                                 deleteChat(thread._id);
                               }}
                             >
-                              <span>×</span>
+                              <X size={17} />
                               Delete
                             </button>
                           </div>
@@ -1668,7 +1772,17 @@ function App() {
             type="button"
             title="Toggle theme"
           >
-            {theme === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode"}
+            {theme === "dark" ? (
+              <>
+                <Sun size={17} />
+                Light Mode
+              </>
+            ) : (
+              <>
+                <Moon size={17} />
+                Dark Mode
+              </>
+            )}
           </button>
 
           <div className="profile-section">
@@ -1690,7 +1804,7 @@ function App() {
               title="Logout"
               type="button"
             >
-              ↪
+              <LogOut size={17} />
             </button>
 
           </div>
@@ -1733,7 +1847,7 @@ function App() {
               }
               title="Toggle sidebar"
             >
-              ☰
+              <Menu size={21} />
             </button>
 
             <div className="mobile-brand">Σ SIGMAgpt</div>
@@ -1750,7 +1864,8 @@ function App() {
               onClick={logout}
               title="Logout from SIGMAgpt"
             >
-              ↪ Logout
+              <LogOut size={17} />
+              Logout
             </button>
           </div>
         </header>
@@ -1761,8 +1876,9 @@ function App() {
             <button
               onClick={() => setError("")}
               type="button"
+              aria-label="Close error"
             >
-              ×
+              <X size={17} />
             </button>
           </div>
         )}
@@ -1892,7 +2008,10 @@ function App() {
 
           {editingMessageId && (
             <div className="editing-banner">
-              <span>✎ Editing your message</span>
+              <span>
+                <Pencil size={15} />
+                Editing your message
+              </span>
 
               <button
                 type="button"
@@ -1937,7 +2056,11 @@ function App() {
                   : "Start voice input"
               }
             >
-              {isListening ? "⏹" : "🎙️"}
+              {isListening ? (
+                <Square size={17} />
+              ) : (
+                <Mic size={18} />
+              )}
             </button>
 
             {busy ? (
@@ -1947,7 +2070,7 @@ function App() {
                 onClick={stopGenerating}
                 title="Stop generating"
               >
-                ■
+                <Square size={15} />
               </button>
             ) : (
               <button
@@ -1957,7 +2080,11 @@ function App() {
                 disabled={!message.trim()}
                 title={editingMessageId ? "Save edit" : "Send message"}
               >
-                {editingMessageId ? "✓" : "↑"}
+                {editingMessageId ? (
+                  <Check size={17} />
+                ) : (
+                  <ArrowUp size={18} />
+                )}
               </button>
             )}
 
@@ -1965,7 +2092,8 @@ function App() {
 
           {isListening && (
             <p className="voice-status">
-              🎙️ Listening... Speak now. Click the microphone to stop.
+              <Mic size={15} />
+              Listening... Speak now. Click the microphone to stop.
             </p>
           )}
 

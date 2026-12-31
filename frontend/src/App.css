@@ -2493,3 +2493,56 @@ pre {
     font-size: 16px;
   }
 }
+
+/* FIX: RESET PASSWORD SHOW / HIDE EYE ICONS */
+
+.password-input-wrapper {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+.password-input-wrapper input {
+  width: 100% !important;
+  padding-right: 50px !important;
+  box-sizing: border-box !important;
+}
+
+.password-input-wrapper .password-toggle-btn {
+  position: absolute !important;
+  right: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: 34px !important;
+  height: 34px !important;
+  padding: 0 !important;
+
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+
+  color: #a78bfa !important;
+  cursor: pointer !important;
+  z-index: 10 !important;
+  opacity: 1 !important;
+}
+
+.password-input-wrapper .password-toggle-btn svg {
+  display: block !important;
+  width: 19px !important;
+  height: 19px !important;
+  color: #a78bfa !important;
+  stroke: currentColor !important;
+  flex-shrink: 0 !important;
+}
+
+.password-input-wrapper .password-toggle-btn:hover {
+  color: #c4b5fd !important;
+  opacity: 1 !important;
+}
